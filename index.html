@@ -269,8 +269,10 @@ code{background:var(--blue-lt);border:1px solid var(--border);border-radius:4px;
 
 <!-- Tab nav -->
 <nav class="tab-nav">
-  <button class="tab-btn active" onclick="switchTab('ranking',this)">🏆 Ranking ทั้งหมด</button>
+  <button class="tab-btn active" onclick="switchTab('ranking',this)">🏆 Ranking KPI</button>
   <button class="tab-btn" onclick="switchTab('dashboard',this)">📊 Dashboard กฟส.</button>
+  <button class="tab-btn" onclick="switchTab('plan',this)">📋 แผนปฏิบัติ</button>
+  <button class="tab-btn" onclick="switchTab('planplus',this)">➕ แผนเพิ่ม</button>
   <button class="tab-btn" onclick="switchTab('setup',this)">🔧 วิธีเชื่อม Drive</button>
 </nav>
 
@@ -344,6 +346,56 @@ code{background:var(--blue-lt);border:1px solid var(--border);border-radius:4px;
   <div class="chart-wrap">
     <div class="chart-title" id="dashChartTitle">ผลคะแนน KPI รายตัวชี้วัด · Forecast 2</div>
     <div style="position:relative;height:280px"><canvas id="bxwChart"></canvas></div>
+  </div>
+</div>
+
+<!-- TAB: PLAN (แผนปฏิบัติ) -->
+<div id="tab-plan" class="tab-panel">
+  <div class="banner" id="planBanner" style="display:none"></div>
+  <div class="tiles" id="planTiles" style="display:none">
+    <div class="tile" style="--tc:var(--navy)"><div class="tile-label">กฟส. ที่มีข้อมูล</div><div class="tile-value" id="planCount">—</div><div class="tile-sub">กฟภ. ภาค 2</div></div>
+    <div class="tile" style="--tc:var(--green)"><div class="tile-label">สูงสุด</div><div class="tile-value" id="planMax">—</div><div class="tile-sub" id="planMaxName">—</div></div>
+    <div class="tile" style="--tc:var(--yellow)"><div class="tile-label">ค่าเฉลี่ย</div><div class="tile-value" id="planAvg">—</div><div class="tile-sub">กฟส. ทั้งหมด</div></div>
+    <div class="tile" style="--tc:var(--blue)"><div class="tile-label">กฟส.บขว. อันดับ</div><div class="tile-value" style="color:var(--blue)" id="planBxwRank">—</div><div class="tile-sub" id="planBxwPct">—</div></div>
+    <div class="tile" style="--tc:var(--red)"><div class="tile-label">ต่ำสุด</div><div class="tile-value sc-low" id="planMin">—</div><div class="tile-sub" id="planMinName">—</div></div>
+  </div>
+  <div class="filter-bar" id="planFilterBar" style="display:none">
+    <span class="filter-label">กฟจ.:</span>
+    <button class="filter-chip active" onclick="setPlanFilter('all',this,'plan')">ทั้งหมด</button>
+    <button class="filter-chip" onclick="setPlanFilter('นครราชสีมา',this,'plan')">นครราชสีมา</button>
+    <button class="filter-chip" onclick="setPlanFilter('ชัยภูมิ',this,'plan')">ชัยภูมิ</button>
+    <button class="filter-chip" onclick="setPlanFilter('บุรีรัมย์',this,'plan')">บุรีรัมย์</button>
+    <button class="filter-chip" onclick="setPlanFilter('สุรินทร์',this,'plan')">สุรินทร์</button>
+  </div>
+  <div id="planRankList" class="rank-list"></div>
+  <div id="planLoadWrap" style="text-align:center;padding:40px 20px">
+    <div style="font-size:14px;color:var(--fg2);margin-bottom:12px">ต้องการ API Key เพื่อดึงข้อมูล</div>
+    <button class="btn btn-primary" onclick="loadPlanData('plan')">📡 ดึงข้อมูลแผนปฏิบัติ</button>
+  </div>
+</div>
+
+<!-- TAB: PLANPLUS (แผนเพิ่มเติม) -->
+<div id="tab-planplus" class="tab-panel">
+  <div class="banner" id="planplusBanner" style="display:none"></div>
+  <div class="tiles" id="planplusTiles" style="display:none">
+    <div class="tile" style="--tc:var(--navy)"><div class="tile-label">กฟส. ที่มีข้อมูล</div><div class="tile-value" id="planplusCount">—</div><div class="tile-sub">กฟภ. ภาค 2</div></div>
+    <div class="tile" style="--tc:var(--green)"><div class="tile-label">สูงสุด</div><div class="tile-value" id="planplusMax">—</div><div class="tile-sub" id="planplusMaxName">—</div></div>
+    <div class="tile" style="--tc:var(--yellow)"><div class="tile-label">ค่าเฉลี่ย</div><div class="tile-value" id="planplusAvg">—</div><div class="tile-sub">กฟส. ทั้งหมด</div></div>
+    <div class="tile" style="--tc:var(--blue)"><div class="tile-label">กฟส.บขว. อันดับ</div><div class="tile-value" style="color:var(--blue)" id="planplusBxwRank">—</div><div class="tile-sub" id="planplusBxwPct">—</div></div>
+    <div class="tile" style="--tc:var(--red)"><div class="tile-label">ต่ำสุด</div><div class="tile-value sc-low" id="planplusMin">—</div><div class="tile-sub" id="planplusMinName">—</div></div>
+  </div>
+  <div class="filter-bar" id="planplusFilterBar" style="display:none">
+    <span class="filter-label">กฟจ.:</span>
+    <button class="filter-chip active" onclick="setPlanFilter('all',this,'planplus')">ทั้งหมด</button>
+    <button class="filter-chip" onclick="setPlanFilter('นครราชสีมา',this,'planplus')">นครราชสีมา</button>
+    <button class="filter-chip" onclick="setPlanFilter('ชัยภูมิ',this,'planplus')">ชัยภูมิ</button>
+    <button class="filter-chip" onclick="setPlanFilter('บุรีรัมย์',this,'planplus')">บุรีรัมย์</button>
+    <button class="filter-chip" onclick="setPlanFilter('สุรินทร์',this,'planplus')">สุรินทร์</button>
+  </div>
+  <div id="planplusRankList" class="rank-list"></div>
+  <div id="planplusLoadWrap" style="text-align:center;padding:40px 20px">
+    <div style="font-size:14px;color:var(--fg2);margin-bottom:12px">ต้องการ API Key เพื่อดึงข้อมูล</div>
+    <button class="btn btn-primary" onclick="loadPlanData('planplus')">📡 ดึงข้อมูลแผนเพิ่มเติม</button>
   </div>
 </div>
 
@@ -1014,5 +1066,146 @@ function switchTab(id,btn){
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');
+  if((id==='plan'||id==='planplus')&&!planDataLoaded[id]){
+    const apiKey=localStorage.getItem('pea_api_key');
+    if(apiKey) loadPlanData(id);
+  }
+}
+
+/* ════ PLAN TABS ════ */
+const PLAN_SHEETS = {
+  plan:    {id:'1O1GIYso1q-mVscSPHcTny_3mvp4riAci-4VpQW9cWF8', label:'แผนปฏิบัติการ ต.ค. 2569'},
+  planplus:{id:'1OyMgW0DIHhWp1GDA-JpkSSiQZ-e4fLV-ZDfxDRi5-1M', label:'แผนเพิ่มเติม ต.ค. 2569'},
+};
+const PLAN_RANGE = `จำนวนผลและความสำเร็จ(หน่วยงาน)!B2:DQ45`;
+const planDataLoaded = {plan:false, planplus:false};
+const planRanked = {plan:[], planplus:[]};
+const planFilter = {plan:'all', planplus:'all'};
+
+/* Map กฟส. short name → กฟจ. from GFS_DATA */
+const GFS_DISTRICT_MAP = {};
+GFS_DATA.forEach(d=>{ GFS_DISTRICT_MAP[d[0]] = d[2]; });
+
+function getDistrict(name){
+  const n = name.replace(/^กฟส\./,'');
+  if(GFS_DISTRICT_MAP[n]) return GFS_DISTRICT_MAP[n];
+  if(name.includes('นครราชสีมา')) return 'นครราชสีมา';
+  if(name.includes('ชัยภูมิ')||name.includes('ภูเขียว')||name.includes('คอนสาร')||name.includes('บ้านแท่น')||name.includes('เกษตรสมบูรณ์')) return 'ชัยภูมิ';
+  if(name.includes('บุรีรัมย์')||name.includes('นางรอง')||name.includes('ปะคำ')||name.includes('ประโคนชัย')||name.includes('พลับพลาชัย')||name.includes('หนองกี่')||name.includes('ละหานทราย')||name.includes('โนนดินแดง')||name.includes('บ้านกรวด')) return 'บุรีรัมย์';
+  if(name.includes('สุรินทร์')||name.includes('ปราสาท')||name.includes('กาบเชิง')||name.includes('พนมดงรัก')||name.includes('สังขะ')||name.includes('บัวเชด')||name.includes('ศรีณรงค์')) return 'สุรินทร์';
+  return 'นครราชสีมา';
+}
+
+async function loadPlanData(tabId){
+  const apiKey = localStorage.getItem('pea_api_key');
+  if(!apiKey){ alert('กรุณาตั้งค่า API Key ก่อน (กดปุ่ม 🔑 API Key ด้านบน)'); return; }
+  const sheet = PLAN_SHEETS[tabId];
+  const loadWrap = document.getElementById(tabId+'LoadWrap');
+  loadWrap.innerHTML = '<div style="padding:30px;text-align:center;color:var(--fg2)">⏳ กำลังโหลด...</div>';
+  try {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheet.id}/values/${encodeURIComponent(PLAN_RANGE)}?key=${apiKey}`;
+    const res = await fetch(url);
+    if(!res.ok){ const e=await res.json(); throw new Error(e.error?.message||'API Error'); }
+    const data = await res.json();
+    const rows = data.values||[];
+    if(!rows.length) throw new Error('ไม่มีข้อมูล');
+    const headers = rows[0];
+    const pctRow  = rows[rows.length-1]; /* last row = numeric % */
+    const entries = [];
+    headers.forEach((h,i)=>{
+      if(!h||!h.startsWith('กฟส.')) return;
+      const pct = parseFloat(pctRow[i]);
+      if(isNaN(pct)) return;
+      const short = h.replace(/^กฟส\./,'');
+      entries.push({name:short, pct, district:getDistrict(short)});
+    });
+    entries.sort((a,b)=>b.pct-a.pct);
+    entries.forEach((e,i)=>e.rank=i+1);
+    planRanked[tabId] = entries;
+    planDataLoaded[tabId] = true;
+    renderPlanTab(tabId);
+  } catch(err){
+    loadWrap.innerHTML = `<div style="padding:30px;text-align:center;color:var(--red)">❌ ${err.message}</div><div style="text-align:center;margin-top:12px"><button class="btn btn-primary" onclick="loadPlanData('${tabId}')">🔄 ลองใหม่</button></div>`;
+  }
+}
+
+function planPctColor(p){
+  if(p>=100) return 'var(--green)';
+  if(p>=99)  return 'var(--green)';
+  if(p>=97)  return 'var(--yellow)';
+  if(p>=95)  return 'var(--orange)';
+  return 'var(--red)';
+}
+function planBarClass(p){
+  if(p>=100) return 'bar-5';
+  if(p>=99)  return 'bar-49';
+  if(p>=97)  return 'bar-48';
+  if(p>=95)  return 'bar-47';
+  return 'bar-low';
+}
+
+function renderPlanTab(tabId){
+  const all = planRanked[tabId];
+  const filt = planFilter[tabId];
+  const data = filt==='all' ? all : all.filter(e=>e.district===filt);
+  const prefix = tabId;
+  /* hide load wrap, show tiles */
+  document.getElementById(prefix+'LoadWrap').style.display='none';
+  document.getElementById(prefix+'Tiles').style.display='';
+  document.getElementById(prefix+'FilterBar').style.display='';
+  /* update tiles */
+  const withData = data.filter(e=>e.pct>0);
+  document.getElementById(prefix+'Count').textContent = all.length;
+  if(withData.length){
+    const max=withData[0]; const min=withData[withData.length-1];
+    document.getElementById(prefix+'Max').textContent = max.pct.toFixed(2)+'%';
+    document.getElementById(prefix+'MaxName').textContent = 'กฟส.'+max.name;
+    document.getElementById(prefix+'Max').style.color = planPctColor(max.pct);
+    const avg=(withData.reduce((s,e)=>s+e.pct,0)/withData.length).toFixed(2);
+    document.getElementById(prefix+'Avg').textContent = avg+'%';
+    document.getElementById(prefix+'Min').textContent = min.pct.toFixed(2)+'%';
+    document.getElementById(prefix+'MinName').textContent = 'กฟส.'+min.name;
+    /* บขว. rank */
+    const bxw = all.find(e=>e.name==='บ้านเขว้า');
+    if(bxw){
+      document.getElementById(prefix+'BxwRank').textContent = '#'+bxw.rank;
+      document.getElementById(prefix+'BxwPct').textContent = bxw.pct.toFixed(2)+'%';
+    }
+  }
+  /* render list */
+  const container = document.getElementById(prefix+'RankList');
+  if(!data.length){ container.innerHTML='<div style="text-align:center;padding:40px;color:var(--fg2)">ไม่พบข้อมูล</div>'; return; }
+  container.innerHTML = data.map(e=>{
+    const isMine = e.name==='บ้านเขว้า';
+    const pct = e.pct;
+    const barW = Math.min(100,pct).toFixed(1);
+    let medal='';
+    if(e.rank===1) medal='<div class="rank-medal medal-1">🥇</div>';
+    else if(e.rank===2) medal='<div class="rank-medal medal-2">🥈</div>';
+    else if(e.rank===3) medal='<div class="rank-medal medal-3">🥉</div>';
+    else medal=`<div class="rank-medal medal-n" style="font-size:11px">${e.rank<=10?'⭐':e.rank<=20?'✦':'·'}</div>`;
+    return `<div class="rank-item ${isMine?'highlight':''}">
+      <div class="rank-no ${e.rank<=3?'top3':''}">${e.rank}</div>
+      ${medal}
+      <div class="rank-name-wrap">
+        <div class="rank-name">${isMine?'⭐ ':''}กฟส.${e.name}</div>
+        <div class="rank-district">กฟจ.${e.district}</div>
+      </div>
+      <div class="rank-score-wrap">
+        <div class="rank-score" style="color:${planPctColor(pct)}">${pct.toFixed(2)}%</div>
+      </div>
+      <div class="rank-bar-col">
+        <div class="rank-bar-bg"><div class="rank-bar-fill ${planBarClass(pct)}" style="width:${barW}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setPlanFilter(f,btn,tabId){
+  planFilter[tabId]=f;
+  const bar=document.getElementById(tabId+'FilterBar');
+  bar.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(planDataLoaded[tabId]) renderPlanTab(tabId);
 }
 </script>
