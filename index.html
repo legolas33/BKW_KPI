@@ -1,0 +1,1016 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>PEA KPI Ranking กฟภ.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:#FAF7FF;--surface:#fff;--surface2:#F0EAF9;
+  --fg:#1C0838;--fg2:#5E456E;--fg3:#9B85B8;
+  --navy:#6B2F9C;--blue:#8B4FBC;--blue-lt:#F3EAFF;
+  --teal:#9B6FDC;--teal-lt:#EDE0FF;
+  --gold:#D08000;--gold-lt:#FFF3D0;
+  --green:#0a6e30;--green-lt:#e6f7ec;
+  --yellow:#b87000;--yellow-lt:#fff8e6;
+  --orange:#c94f00;--orange-lt:#fff1e6;
+  --red:#b80f28;--red-lt:#fde8eb;
+  --border:#DDD0F0;--shadow:0 1px 4px rgba(107,47,156,.10),0 2px 12px rgba(107,47,156,.07);
+  --r:10px;color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F0820;--surface:#160B28;--surface2:#200E38;--fg:#EDE0FF;--fg2:#9070C0;--fg3:#604A80;
+  --navy:#C090F8;--blue:#D0A8FF;--blue-lt:#1A0830;--teal:#B080F0;--teal-lt:#180628;
+  --gold:#F0C040;--gold-lt:#1A1000;--green:#38d870;--green-lt:#041a0c;
+  --yellow:#f0c040;--yellow-lt:#1a1200;--orange:#f07040;--orange-lt:#1a0a00;
+  --red:#f04860;--red-lt:#1a0408;--border:#3A1A5A;--shadow:0 1px 4px rgba(0,0,0,.35);color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0F0820;--surface:#160B28;--surface2:#200E38;--fg:#EDE0FF;--fg2:#9070C0;--fg3:#604A80;
+  --navy:#C090F8;--blue:#D0A8FF;--blue-lt:#1A0830;--teal:#B080F0;--teal-lt:#180628;
+  --gold:#F0C040;--gold-lt:#1A1000;--green:#38d870;--green-lt:#041a0c;
+  --yellow:#f0c040;--yellow-lt:#1a1200;--orange:#f07040;--orange-lt:#1a0a00;
+  --red:#f04860;--red-lt:#1a0408;--border:#3A1A5A;--shadow:0 1px 4px rgba(0,0,0,.35);color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:201;background:#5B1A88}
+.topbar{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:200;
+  background:linear-gradient(135deg,#5B1A88 0%,#8B30CC 60%,#9B40DC 100%);
+  color:#fff;display:flex;align-items:center;gap:12px;height:60px;
+  padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px));
+  box-shadow:0 2px 16px rgba(107,47,156,.35);
+}
+.topbar-logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#ffffff22,#ffffff0a);border:1.5px solid #ffffff50;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:800;line-height:1.2}
+.topbar-sub{font-size:11px;opacity:.70}
+.tb-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tb-btn{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;border:1.5px solid;transition:all .15s}
+.tb-btn-ghost{background:transparent;border-color:#ffffff40;color:#ffffffcc}
+.tb-btn-ghost:hover{background:#ffffff18;border-color:#ffffff80;color:#fff}
+/* Month bar */
+.month-bar{
+  background:var(--surface);border-bottom:2px solid var(--border);
+  display:flex;align-items:center;gap:0;flex-wrap:nowrap;
+  position:sticky;top:60px;z-index:150;box-shadow:var(--shadow);overflow:hidden;
+}
+.month-pills-wrap{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;padding:0 max(12px,env(safe-area-inset-left,0px));flex:1;min-width:0}
+.month-pills-wrap::-webkit-scrollbar{display:none}
+.month-pill{
+  flex-shrink:0;padding:10px 14px;border:none;border-bottom:3px solid transparent;
+  background:transparent;font-size:12px;font-weight:700;color:var(--fg2);
+  cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap;position:relative;
+}
+.month-pill:hover{color:var(--navy);background:var(--blue-lt)}
+.month-pill.active{color:var(--navy);border-bottom-color:var(--navy);background:var(--blue-lt)}
+.month-pill.has-data::after{content:"";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--green)}
+.month-pill.active.has-data::after{background:#fff;opacity:.7}
+.month-pill.f2-pill.active{color:#8B30CC;border-bottom-color:#8B30CC}
+.month-pill.fetching{opacity:.6;pointer-events:none}
+.month-bar-action{padding:0 12px;flex-shrink:0;display:flex;align-items:center;gap:6px;border-left:1px solid var(--border)}
+.fetch-btn{padding:5px 10px;border-radius:16px;border:1.5px solid var(--border);background:var(--surface);font-size:11px;font-weight:700;color:var(--fg2);cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap}
+.fetch-btn:hover{border-color:var(--blue);color:var(--blue)}
+.fetch-btn.fetching{opacity:.6;pointer-events:none}
+.ds-badge{padding:2px 8px;border-radius:8px;font-size:11px;font-weight:800}
+.ds-badge-oct{background:var(--green-lt);color:var(--green)}
+.ds-badge-f2{background:var(--blue-lt);color:var(--blue)}
+/* Tab nav */
+.tab-nav{
+  background:var(--surface);border-bottom:2px solid var(--border);
+  display:flex;overflow-x:auto;scrollbar-width:none;
+  padding:0 max(16px,env(safe-area-inset-left,0px));
+  position:sticky;top:106px;z-index:100;
+}
+.tab-nav::-webkit-scrollbar{display:none}
+.tab-btn{flex-shrink:0;padding:12px 16px;border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--fg2);cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap}
+.tab-btn:hover{color:var(--fg);background:var(--surface2)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1140px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 60px}
+.tab-panel{display:none}.tab-panel.active{display:block}
+/* Tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--tc,var(--navy));border-radius:var(--r) var(--r) 0 0}
+.tile-label{font-size:11px;font-weight:600;color:var(--fg2);line-height:1.3;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.tile-value{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tile-sub{font-size:12px;color:var(--fg2);margin-top:5px}
+/* Filter bar */
+.filter-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-label{font-size:12px;font-weight:700;color:var(--fg2);white-space:nowrap}
+.filter-chip{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);font-size:12px;font-weight:600;color:var(--fg2);cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap}
+.filter-chip:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-lt)}
+.filter-chip.active{background:linear-gradient(135deg,#5B1A88,#8B30CC);border-color:#7B2FBE;color:#fff}
+.search-wrap{margin-left:auto;position:relative}
+.search-input{padding:7px 12px 7px 34px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);font-size:13px;font-family:inherit;color:var(--fg);width:200px;transition:border-color .15s}
+.search-input:focus{outline:none;border-color:var(--blue)}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;color:var(--fg3)}
+@media(max-width:600px){.search-wrap{margin-left:0;width:100%}.search-input{width:100%}}
+/* Ranking */
+.rank-list{display:flex;flex-direction:column;gap:1px}
+.rank-item{display:grid;grid-template-columns:44px 32px 1fr auto 80px;gap:10px 12px;align-items:center;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .12s}
+.rank-item:hover{border-color:var(--blue);background:var(--blue-lt)}
+.rank-item.highlight{background:linear-gradient(90deg,#F3EAFF,#FAF7FF)!important;border-color:#8B4FBC!important;border-width:2px;box-shadow:0 2px 12px rgba(107,47,156,.12)}
+.rank-item.no-data{opacity:.55}
+.rank-no{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;color:var(--fg2)}
+.rank-no.top3{color:var(--fg)}
+.rank-medal{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-weight:800}
+.medal-1{background:linear-gradient(135deg,#f5c518,#d4960a);color:#fff}
+.medal-2{background:linear-gradient(135deg,#c0c8d4,#8a9aaa);color:#fff}
+.medal-3{background:linear-gradient(135deg,#c87840,#9a5820);color:#fff}
+.medal-n{background:var(--surface2);color:var(--fg2);font-size:12px}
+.rank-name-wrap{min-width:0}
+.rank-name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-item.highlight .rank-name{font-weight:800;color:var(--navy)}
+.rank-district{font-size:11px;color:var(--fg3)}
+.rank-score-wrap{text-align:right;white-space:nowrap}
+.rank-score{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.rank-bar-col{padding-right:4px}
+.rank-bar-bg{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.rank-bar-fill{height:100%;border-radius:4px;transition:width .4s}
+.sc-5{color:#0a6e30}.sc-49{color:#1a7e40}.sc-48{color:#b87000}.sc-47{color:#c94f00}.sc-low{color:#b80f28}.sc-nd{color:var(--fg3)}
+.bar-5{background:linear-gradient(90deg,#0f7a35,#2ecc71)}
+.bar-49{background:linear-gradient(90deg,#1a8a50,#50dd90)}
+.bar-48{background:linear-gradient(90deg,#c47800,#f0a830)}
+.bar-47{background:linear-gradient(90deg,#c94f00,#f07040)}
+.bar-low{background:linear-gradient(90deg,#b80f28,#e84060)}
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.pg-btn{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--fg2);transition:all .12s}
+.pg-btn:hover:not(:disabled){border-color:var(--blue);color:var(--blue);background:var(--blue-lt)}
+.pg-btn:disabled{opacity:.4;cursor:default}
+.pg-btn.active{background:linear-gradient(135deg,#5B1A88,#8B30CC);border-color:#7B2FBE;color:#fff}
+.pg-info{font-size:12px;color:var(--fg2)}
+/* Modal */
+.overlay{position:fixed;inset:0;z-index:500;background:#00000060;display:flex;align-items:center;justify-content:center;padding:20px}
+.overlay[hidden]{display:none}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.2);max-width:520px;width:100%;max-height:85vh;overflow-y:auto}
+.modal-hdr{padding:20px 24px 16px;border-bottom:1px solid var(--border)}
+.modal-hdr h3{font-size:17px;font-weight:800}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:14px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+.form-label{font-size:12px;font-weight:700;color:var(--fg2);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.04em}
+.form-input{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--fg);font-size:13px;font-family:inherit;transition:border-color .15s;margin-bottom:14px}
+.form-input:focus{outline:none;border-color:var(--blue)}
+.form-hint{font-size:11.5px;color:var(--fg2);line-height:1.6;margin-bottom:12px}
+.btn{padding:8px 18px;border-radius:8px;border:none;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-primary{background:linear-gradient(135deg,#5B1A88,#8B30CC);color:#fff;box-shadow:0 2px 8px rgba(107,47,156,.3)}
+.btn-primary:hover{background:linear-gradient(135deg,#4A1070,#7A28BB)}
+.btn-secondary{background:var(--surface2);color:var(--fg);border:1px solid var(--border)}
+/* Drawer */
+.drawer{position:fixed;bottom:0;left:0;right:0;z-index:300;background:var(--surface);border-top:1px solid var(--border);border-radius:16px 16px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.12);padding-bottom:env(safe-area-inset-bottom,16px);transform:translateY(100%);transition:transform .25s ease}
+.drawer.open{transform:translateY(0)}
+.drawer-handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:12px auto 0}
+.drawer-hdr{display:flex;align-items:center;gap:12px;padding:14px 20px 10px;border-bottom:1px solid var(--border)}
+.drawer-hdr h3{font-size:16px;font-weight:800;flex:1}
+.drawer-close{background:var(--surface2);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--fg2)}
+.drawer-body{padding:16px 20px;max-height:60vh;overflow-y:auto}
+.detail-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.detail-row:last-child{border-bottom:none}
+.detail-label{font-size:12px;color:var(--fg2);flex:1}
+.detail-val{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.detail-bar{flex:0 0 100px;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.detail-bar-fill{height:100%;border-radius:4px}
+/* Banner */
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--blue-lt);border:1px solid #D4B0F0;border-radius:var(--r);padding:12px 16px;margin-bottom:16px;font-size:13px;line-height:1.6}
+.banner.ok{background:var(--green-lt);border-color:#a0e0b0}
+.banner.warn{background:var(--yellow-lt);border-color:#f0d090}
+.banner-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+/* Dashboard */
+.unit-selector-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.unit-select{flex:1;min-width:200px;padding:7px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--fg);font-size:13px;font-family:inherit;cursor:pointer}
+.unit-select:focus{outline:none;border-color:var(--navy)}
+.unit-tag{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--blue-lt);color:var(--blue);border:1px solid var(--border)}
+.comp-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.comp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;text-align:center;position:relative;overflow:hidden}
+.comp-card.mine{border-color:#8B4FBC;border-width:2px;background:linear-gradient(135deg,#F3EAFF,#FAF7FF)}
+.comp-card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--ctc,var(--border));border-radius:var(--r) var(--r) 0 0}
+.comp-label{font-size:11px;font-weight:700;color:var(--fg2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.comp-score{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.comp-sub{font-size:11px;color:var(--fg3);margin-top:3px}
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:20px}
+.chart-title{font-size:14px;font-weight:700;margin-bottom:14px}
+/* Department sections */
+.dept-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow)}
+.dept-header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface2);cursor:pointer}
+.dept-icon{font-size:18px}
+.dept-title{font-size:13.5px;font-weight:800;flex:1}
+.dept-avg{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;min-width:60px;text-align:right}
+.dept-toggle{font-size:12px;color:var(--fg3);transition:transform .2s}
+.dept-toggle.open{transform:rotate(180deg)}
+.dept-items{display:none}
+.dept-items.open{display:block}
+.dept-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)}
+.dept-item:last-child{border-bottom:none}
+.dept-item-no{font-size:10px;font-weight:800;color:var(--fg3);letter-spacing:.04em;min-width:48px}
+.dept-item-name{flex:1;font-size:12.5px;font-weight:600;line-height:1.4}
+.dept-item-sec{font-size:10px;padding:1px 7px;border-radius:8px;font-weight:700;white-space:nowrap}
+.sec1{background:var(--blue-lt);color:var(--blue)}
+.sec2{background:var(--teal-lt);color:var(--teal)}
+.dept-item-score{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;min-width:50px;text-align:right}
+.dept-item-bar{flex:0 0 80px;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.dept-item-fill{height:100%;border-radius:3px}
+.dept-item-lv{font-size:10px;font-weight:800;min-width:28px;text-align:center;padding:2px 5px;border-radius:6px}
+.lv5{background:var(--green-lt);color:var(--green)}
+.lv4{background:var(--yellow-lt);color:var(--yellow)}
+.lv3{background:var(--orange-lt);color:var(--orange)}
+.lv2{background:var(--red-lt);color:var(--red)}
+/* Setup */
+.api-setup{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.api-setup h3{font-size:14px;font-weight:700;margin-bottom:12px}
+.api-steps{counter-reset:step;list-style:none}
+.api-steps li{counter-increment:step;padding:8px 0 8px 32px;position:relative;font-size:13px;border-bottom:1px solid var(--border)}
+.api-steps li:last-child{border-bottom:none}
+.api-steps li::before{content:counter(step);position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#5B1A88,#8B30CC);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+code{background:var(--blue-lt);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--navy)}
+@media(max-width:600px){
+  .rank-item{grid-template-columns:36px 28px 1fr auto;gap:8px 10px}
+  .rank-bar-col{display:none}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .comp-strip{grid-template-columns:1fr}
+  .dept-item-bar{display:none}
+}
+</style>
+
+<!-- Topbar -->
+<div class="topbar">
+  <div class="topbar-logo">PEA</div>
+  <div>
+    <div class="topbar-title">KPI Ranking ภาค 2</div>
+    <div class="topbar-sub">กฟภ. ภาค 2 · 85 กฟส.</div>
+  </div>
+  <div class="tb-actions">
+    <span id="dsBadge" class="ds-badge ds-badge-oct">📅 ต.ค.69</span>
+    <button class="tb-btn tb-btn-ghost" onclick="showSettings()">🔑 API Key</button>
+  </div>
+</div>
+
+<!-- Month selector bar -->
+<div class="month-bar">
+  <div class="month-pills-wrap" id="monthPillsWrap">
+    <button class="month-pill has-data" id="mpill-jan" onclick="setMonth('jan')">ม.ค.</button>
+    <button class="month-pill has-data" id="mpill-feb" onclick="setMonth('feb')">ก.พ.</button>
+    <button class="month-pill has-data" id="mpill-mar" onclick="setMonth('mar')">มี.ค.</button>
+    <button class="month-pill has-data" id="mpill-apr" onclick="setMonth('apr')">เม.ย.</button>
+    <button class="month-pill has-data" id="mpill-may" onclick="setMonth('may')">พ.ค.</button>
+    <button class="month-pill has-data" id="mpill-jun" onclick="setMonth('jun')">มิ.ย.</button>
+    <button class="month-pill has-data" id="mpill-jul" onclick="setMonth('jul')">ก.ค.</button>
+    <button class="month-pill has-data" id="mpill-aug" onclick="setMonth('aug')">ส.ค.</button>
+    <button class="month-pill has-data" id="mpill-sep" onclick="setMonth('sep')">ก.ย.</button>
+    <button class="month-pill active has-data" id="mpill-oct" onclick="setMonth('oct')">ต.ค. ✓</button>
+    <button class="month-pill f2-pill has-data" id="mpill-f2" onclick="setMonth('f2')">📋 F2 คาดการณ์</button>
+  </div>
+  <div class="month-bar-action">
+    <span id="dsNote" style="font-size:11px;color:var(--fg3);display:none"></span>
+    <button class="fetch-btn" id="fetchBtn" onclick="onFetchClick()">⬇ ดึงข้อมูล</button>
+  </div>
+</div>
+
+<!-- Tab nav -->
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('ranking',this)">🏆 Ranking ทั้งหมด</button>
+  <button class="tab-btn" onclick="switchTab('dashboard',this)">📊 Dashboard กฟส.</button>
+  <button class="tab-btn" onclick="switchTab('setup',this)">🔧 วิธีเชื่อม Drive</button>
+</nav>
+
+<div class="main">
+
+<!-- TAB: RANKING -->
+<div id="tab-ranking" class="tab-panel active">
+  <div id="mainBanner" class="banner ok">
+    <div class="banner-icon">📅</div>
+    <div id="mainBannerText"><strong>ข้อมูลจริง ต.ค. 2569</strong> (สถานะ 25 พ.ย. 2569) · มีข้อมูล 39 กฟส. ขนาด XS · กฟส. ขนาด M/L/S แสดง "—" (ยังไม่มีข้อมูล) · กดปุ่ม <strong>Forecast 2</strong> เพื่อดูคาดการณ์ทั้งปี</div>
+  </div>
+  <div class="tiles">
+    <div class="tile" style="--tc:var(--navy)"><div class="tile-label">กฟส. ทั้งหมด</div><div class="tile-value" id="totalCount">85</div><div class="tile-sub">กฟภ. ภาค 2</div></div>
+    <div class="tile" style="--tc:var(--green)"><div class="tile-label">คะแนนสูงสุด</div><div class="tile-value sc-5" id="maxScore">—</div><div class="tile-sub" id="maxName" style="font-size:11px">—</div></div>
+    <div class="tile" style="--tc:var(--yellow)"><div class="tile-label">ค่าเฉลี่ย</div><div class="tile-value" id="avgScore">—</div><div class="tile-sub" id="avgNote">เฉพาะที่มีข้อมูล</div></div>
+    <div class="tile" style="--tc:var(--blue)"><div class="tile-label">กฟส.บขว. อันดับ</div><div class="tile-value" id="bxwRank" style="color:var(--blue)">—</div><div class="tile-sub" id="bxwScore">—</div></div>
+    <div class="tile" style="--tc:var(--teal)"><div class="tile-label">มีข้อมูล</div><div class="tile-value" id="countWithData">—</div><div class="tile-sub">กฟส. ที่มีคะแนน</div></div>
+    <div class="tile" style="--tc:var(--red)"><div class="tile-label">ต่ำสุด</div><div class="tile-value sc-low" id="minScore">—</div><div class="tile-sub" id="minName">—</div></div>
+  </div>
+  <div class="filter-bar">
+    <span class="filter-label">กฟจ.:</span>
+    <button class="filter-chip active" onclick="setFilter('all',this)">ทั้งหมด</button>
+    <button class="filter-chip" onclick="setFilter('นครราชสีมา',this)">นครราชสีมา</button>
+    <button class="filter-chip" onclick="setFilter('ชัยภูมิ',this)">ชัยภูมิ</button>
+    <button class="filter-chip" onclick="setFilter('บุรีรัมย์',this)">บุรีรัมย์</button>
+    <button class="filter-chip" onclick="setFilter('สุรินทร์',this)">สุรินทร์</button>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" placeholder="ค้นหา กฟส." id="searchInput" oninput="applyFilters()">
+    </div>
+  </div>
+  <div id="rankList" class="rank-list"></div>
+  <div id="pagination" class="pagination"></div>
+</div>
+
+<!-- TAB: DASHBOARD -->
+<div id="tab-dashboard" class="tab-panel">
+  <div class="unit-selector-bar">
+    <span style="font-size:12px;font-weight:700;color:var(--fg2);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap">📌 กฟส. ของเรา:</span>
+    <select class="unit-select" id="dashUnitSelect" onchange="onDashUnitChange(this.value)"></select>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto">
+      <span class="unit-tag" id="dashDistrictTag">กฟจ.ชัยภูมิ</span>
+      <span class="unit-tag" id="dashSizeTag">XS</span>
+    </div>
+  </div>
+  <div class="comp-strip">
+    <div class="comp-card mine" style="--ctc:var(--navy)">
+      <div class="comp-label">📌 ตนเอง</div>
+      <div class="comp-score" id="comp-unit">—</div>
+      <div class="comp-sub" id="comp-unit-name">กฟส.บขว.</div>
+    </div>
+    <div class="comp-card" style="--ctc:var(--blue)">
+      <div class="comp-label">🏛️ เฉลี่ย กฟจ.</div>
+      <div class="comp-score" id="comp-district">—</div>
+      <div class="comp-sub" id="comp-district-name">กฟจ.ชัยภูมิ</div>
+    </div>
+    <div class="comp-card" style="--ctc:var(--teal)">
+      <div class="comp-label">🗺️ เฉลี่ย กฟภ.2</div>
+      <div class="comp-score" id="comp-region">—</div>
+      <div class="comp-sub">กฟภ. ภาค 2</div>
+    </div>
+  </div>
+  <div class="tiles">
+    <div class="tile" style="--tc:var(--navy)"><div class="tile-label">คะแนนรวม KPI</div><div class="tile-value" id="dash-total">—</div><div class="tile-sub">จากเต็ม 5.0000</div></div>
+    <div class="tile" style="--tc:var(--green)"><div class="tile-label">ส่วนที่ 1 — นโยบาย</div><div class="tile-value" id="dash-s1">—</div><div class="tile-sub" id="dash-s1-sub">Forecast 2</div></div>
+    <div class="tile" style="--tc:var(--yellow)"><div class="tile-label">ส่วนที่ 2 — หน้าที่</div><div class="tile-value" id="dash-s2">—</div><div class="tile-sub" id="dash-s2-sub">Forecast 2</div></div>
+    <div class="tile" style="--tc:var(--blue)"><div class="tile-label">อันดับ กฟภ.2</div><div class="tile-value" style="color:var(--blue)" id="dash-rank">—</div><div class="tile-sub" id="dash-rank-sub">—</div></div>
+  </div>
+  <div style="font-size:13px;font-weight:800;color:var(--fg2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;padding-left:2px">ผลการดำเนินการ รายแผนก/กลุ่มงาน <span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--blue-lt);color:var(--blue);text-transform:none">Forecast 2</span></div>
+  <div id="deptSections"></div>
+  <div class="chart-wrap">
+    <div class="chart-title" id="dashChartTitle">ผลคะแนน KPI รายตัวชี้วัด · Forecast 2</div>
+    <div style="position:relative;height:280px"><canvas id="bxwChart"></canvas></div>
+  </div>
+</div>
+
+<!-- TAB: SETUP -->
+<div id="tab-setup" class="tab-panel">
+  <div class="api-setup">
+    <h3>📂 ชุดข้อมูลรายเดือน ปี 2569</h3>
+    <div style="font-size:12px;line-height:1.8">
+      <div style="display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center">
+        <strong style="color:var(--fg2)">เดือน</strong><strong style="color:var(--fg2)">Sheet ID</strong><strong style="color:var(--fg2)">สถานะ</strong>
+        <span>ม.ค.</span><code style="font-size:10px;word-break:break-all">1N0Hk9G0fmDvVGKyHnAyBKYVPghfU-u790T3SNMIY6mE</code><span id="st-jan">—</span>
+        <span>ก.พ.</span><code style="font-size:10px;word-break:break-all">1QRslMkF0olqUV-DOjDw-FJ6EyjN-S9xlFYbrpi6L-ig</code><span id="st-feb">—</span>
+        <span>มี.ค.</span><code style="font-size:10px;word-break:break-all">1qIYi8CVIAFY81KHGL2bIaqOqGH9dW_Jcd1dY8OrsRHU</code><span id="st-mar">—</span>
+        <span>เม.ย.</span><code style="font-size:10px;word-break:break-all">1RjjpZZDaySiLVh-YhQuuOQF1AQdkW4NQXWuXNKAZUzI</code><span id="st-apr">—</span>
+        <span>พ.ค.</span><code style="font-size:10px;word-break:break-all">1I8bsrUYVQSyl8XHYxvniuWA2rSMrqL4FIVtrSK5t5Us</code><span id="st-may">—</span>
+        <span>มิ.ย.</span><code style="font-size:10px;word-break:break-all">1RfT65nMaP5MGfSYcEDRp4ihvLXi1LBJ4fQVGxJIBNLM</code><span id="st-jun">—</span>
+        <span>ก.ค.</span><code style="font-size:10px;word-break:break-all">1bXfWGCq6YksE2KJ48GS3N_5YOvy_nBb1kJnovD0c1J4</code><span id="st-jul">—</span>
+        <span>ส.ค.</span><code style="font-size:10px;word-break:break-all">1QCngLwwoh3E-e0B3gxRnVNwfSqXNGHXRKwHsN0EAbaQ</code><span id="st-aug">—</span>
+        <span>ก.ย.</span><code style="font-size:10px;word-break:break-all">1_R44Frux-GLNLn3XVt5vzDsqiO9XX_X1B72xyUAtRkk</code><span id="st-sep">—</span>
+        <span>ต.ค. ✓</span><code style="font-size:10px;word-break:break-all">1PhxuxLKSAekDVkkIpWSKW7ij4NQOEC9PHYOa5ZjJWtw</code><span style="color:var(--green)">ในระบบ</span>
+        <span>F2 ✓</span><code style="font-size:10px;word-break:break-all">1cX3XNHR_z5Lia88p7Ej3HUEKEG5K7YigElfwWseaY8w</code><span style="color:var(--green)">ในระบบ</span>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--fg2)">✓ = มีข้อมูลในระบบ · — = ต้องดึงผ่าน API</div>
+    </div>
+  </div>
+  <div class="api-setup">
+    <h3>🔧 วิธีสร้าง Google Sheets API Key</h3>
+    <ol class="api-steps">
+      <li>ไปที่ <strong>Google Cloud Console</strong> → สร้าง Project (ถ้ายังไม่มี)<div style="margin-top:4px"><code>console.cloud.google.com</code></div></li>
+      <li>เมนู APIs &amp; Services → Library → ค้น "Google Sheets API" → Enable</li>
+      <li>เมนู APIs &amp; Services → Credentials → Create Credentials → API Key</li>
+      <li>Restrict Key → API Restrictions → Google Sheets API เท่านั้น</li>
+      <li>กด <strong>"🔑 API Key"</strong> บน Topbar → ใส่ API Key → บันทึก</li>
+      <li>เลือกเดือนที่ต้องการ → กด <strong>"⬇ ดึงข้อมูล"</strong> → ระบบจะโหลดอัตโนมัติ</li>
+    </ol>
+    <div style="margin-top:10px;padding:10px;background:var(--blue-lt);border-radius:var(--r);font-size:12px">
+      <strong>หมายเหตุ:</strong> Google Sheet ต้องแชร์เป็น "Anyone with the link" (Viewer) ก่อน
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- Settings Modal (API Key management) -->
+<div id="settingsOverlay" class="overlay" hidden>
+  <div class="modal">
+    <div class="modal-hdr"><h3>🔑 ตั้งค่า Google Sheets API Key</h3></div>
+    <div class="modal-body">
+      <p class="form-hint">API Key ใช้สำหรับดึงข้อมูลคะแนนรายเดือนจาก Google Sheets โดยตรง ไม่ต้องดาวน์โหลดไฟล์ Excel</p>
+      <label class="form-label">Google API Key</label>
+      <input class="form-input" type="text" id="apiKeyInput" placeholder="AIzaSy...">
+      <div id="apiSavedStatus" style="font-size:12px;color:var(--green);margin-top:-8px;margin-bottom:12px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeSettings()">ปิด</button>
+      <button class="btn btn-primary" onclick="saveApiKey()">💾 บันทึก API Key</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fetch Month Modal -->
+<div id="fetchOverlay" class="overlay" hidden>
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="fetchModalTitle">ดึงข้อมูลรายเดือน</h3></div>
+    <div class="modal-body">
+      <input type="hidden" id="fetchTargetMonth" value="">
+      <p class="form-hint">Sheet ID: <code id="fetchSheetInfo" style="word-break:break-all;font-size:10px"></code></p>
+      <label class="form-label">Google Sheets API Key</label>
+      <input class="form-input" type="text" id="fetchApiKeyInput" placeholder="AIzaSy...">
+      <p class="form-hint">ยังไม่มี API Key? ดูวิธีสร้างได้ที่แท็บ <strong>🔧 วิธีเชื่อม Drive</strong></p>
+      <div id="fetchStatus" style="font-size:13px;min-height:20px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeFetchModal()">ยกเลิก</button>
+      <button class="btn btn-primary" id="doFetchBtn" onclick="doFetch()">📡 ดึงข้อมูล</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Drawer -->
+<div id="detailDrawer" class="drawer">
+  <div class="drawer-handle"></div>
+  <div class="drawer-hdr"><h3 id="drawerTitle">รายละเอียด</h3><button class="drawer-close" onclick="closeDrawer()">✕</button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   GFS_DATA format:
+   [name, f2score, กฟจ., size, col, s1, s2, oct_score]
+   index:  0       1       2     3    4   5   6   7
+   ═══════════════════════════════════════════ */
+const GFS_DATA = [
+  // กฟจ.ชัยภูมิ — [name, f2score, กฟจ., size, col, s1, s2, oct_score]
+  ['บ้านเขว้า',    4.9477,'ชัยภูมิ','XS','AK', 5.0000,4.8547, 4.8143],
+  ['แก้งคร้อ',     4.3661,'ชัยภูมิ','M', 'AL', null,  null,   4.3152],
+  ['คอนสวรรค์',   4.7410,'ชัยภูมิ','XS','AM', null,  null,   4.4717],
+  ['จัตุรัส',     4.9858,'ชัยภูมิ','S', 'AN', null,  null,   4.9577],
+  ['หนองบัวระเหว', 4.7314,'ชัยภูมิ','XS','AO', null,  null,   4.4513],
+  ['เนินสง่า',    4.9388,'ชัยภูมิ','XS','AP', null,  null,   4.7415],
+  ['หนองบัวแดง',  4.9680,'ชัยภูมิ','S', 'AQ', null,  null,   4.9604],
+  ['ภักดีชุมพล',  4.8350,'ชัยภูมิ','XS','AR', null,  null,   4.7056],
+  ['บำเหน็จณรงค์', 4.7706,'ชัยภูมิ','S', 'AS', null,  null,   4.5576],
+  ['เทพสถิต',     5.0000,'ชัยภูมิ','XS','AT', null,  null,   5.0000],
+  ['ภูเขียว',     4.8260,'ชัยภูมิ','M', 'DB', null,  null,   4.7547],
+  ['คอนสาร',      4.9573,'ชัยภูมิ','XS','DC', null,  null,   4.8291],
+  ['บ้านแท่น',    4.7951,'ชัยภูมิ','XS','DD', null,  null,   4.5356],
+  ['เกษตรสมบูรณ์', 4.9649,'ชัยภูมิ','S', 'DE', null,  null,   4.9425],
+  ['เมืองชัยภูมิ', 4.8636,'ชัยภูมิ','L', 'AJ', null,  null,   4.8308],
+  // กฟจ.บุรีรัมย์
+  ['เมืองบุรีรัมย์',4.8389,'บุรีรัมย์','L','AU',null,  null,   4.7942],
+  ['คูเมือง',     5.0000,'บุรีรัมย์','S','AV', null,  null,   4.9763],
+  ['กระสัง',      4.6046,'บุรีรัมย์','M','AW', null,  null,   4.5594],
+  ['สตึก',        4.9939,'บุรีรัมย์','M','AX', null,  null,   4.9176],
+  ['แคนดง',       4.9973,'บุรีรัมย์','XS','AY',null,  null,   4.8524],
+  ['ลำปลายมาศ',   4.9255,'บุรีรัมย์','M','AZ', null,  null,   4.8903],
+  ['หนองหงส์',    5.0000,'บุรีรัมย์','XS','BA',null,  null,   5.0000],
+  ['พุทไธสง',     4.9837,'บุรีรัมย์','S','BB', null,  null,   4.9608],
+  ['นาโพธิ์',     5.0000,'บุรีรัมย์','XS','BC',null,  null,   4.8564],
+  ['บ้านใหม่ไชยพจน์',5.0000,'บุรีรัมย์','XS','BD',null,null,  4.8359],
+  ['นางรอง',      4.7524,'บุรีรัมย์','M','BQ', null,  null,   4.7376],
+  ['ปะคำ',        5.0000,'บุรีรัมย์','XS','BR',null,  null,   5.0000],
+  ['ประโคนชัย',   4.8470,'บุรีรัมย์','M','BS', null,  null,   4.7798],
+  ['พลับพลาชัย',  5.0000,'บุรีรัมย์','XS','BT',null,  null,   5.0000],
+  ['หนองกี่',     4.8791,'บุรีรัมย์','S','BU', null,  null,   4.8899],
+  ['ละหานทราย',   4.9823,'บุรีรัมย์','XS','BV',null,  null,   4.9283],
+  ['โนนดินแดง',   5.0000,'บุรีรัมย์','XS','BW',null,  null,   4.8400],
+  ['บ้านกรวด',    4.9361,'บุรีรัมย์','S','BX', null,  null,   4.8224],
+  // กฟจ.สุรินทร์
+  ['เมืองสุรินทร์', 4.3039,'สุรินทร์','L','BF',null,  null,   4.1864],
+  ['ลำดวน',       4.8673,'สุรินทร์','XS','BG',null,  null,   4.7750],
+  ['จอมพระ',      4.8039,'สุรินทร์','XS','BH',null,  null,   4.8039],
+  ['สนม',         4.9863,'สุรินทร์','XS','BI',null,  null,   4.9836],
+  ['ศีขรภูมิ',    4.3861,'สุรินทร์','M','BJ', null,  null,   4.3137],
+  ['สำโรงทาบ',    4.5905,'สุรินทร์','XS','BK',null,  null,   4.4643],
+  ['ท่าตูม',      4.3980,'สุรินทร์','M','BL', null,  null,   4.3764],
+  ['ชุมพลบุรี',   4.8379,'สุรินทร์','XS','BM',null,  null,   4.7118],
+  ['รัตนบุรี',    4.2919,'สุรินทร์','M','BN', null,  null,   4.2482],
+  ['โนนนารายณ์',  4.9816,'สุรินทร์','XS','BO',null,  null,   4.9850],
+  ['ปราสาท',      4.9479,'สุรินทร์','M','DG', null,  null,   4.8262],
+  ['กาบเชิง',     4.9725,'สุรินทร์','XS','DH',null,  null,   4.9725],
+  ['พนมดงรัก',    4.9852,'สุรินทร์','XS','DI',null,  null,   4.9852],
+  ['สังขะ',       4.8934,'สุรินทร์','S','DJ', null,  null,   4.8754],
+  ['บัวเชด',      5.0000,'สุรินทร์','XS','DK',null,  null,   4.8611],
+  ['ศรีณรงค์',    5.0000,'สุรินทร์','XS','DL',null,  null,   4.8611],
+  // กฟจ.นครราชสีมา
+  ['เมืองนครราชสีมา',4.8252,'นครราชสีมา','L','AB',null,null,  4.7903],
+  ['โนนสูง',      4.8489,'นครราชสีมา','M','AC',null,  null,   4.8385],
+  ['ขามสะแกแสง',  4.9321,'นครราชสีมา','XS','AD',null, null,  4.7863],
+  ['จอหอ',        4.6032,'นครราชสีมา','S','AE',null,  null,   4.6062],
+  ['โนนไทย',      4.9480,'นครราชสีมา','S','AF',null,  null,   4.8899],
+  ['พระทองคำ',    5.0000,'นครราชสีมา','XS','AG',null, null,  4.8667],
+  ['ขามทะเลสอ',   5.0000,'นครราชสีมา','XS','DT',null, null,  5.0000],
+  ['ด่านขุนทด',   4.9522,'นครราชสีมา','M','CG',null,  null,   4.8640],
+  ['สูงเนิน',     4.9670,'นครราชสีมา','M','CF',null,  null,   4.8823],
+  ['สีคิ้ว',      4.8255,'นครราชสีมา','M','CE',null,  null,   4.8230],
+  ['เทพารักษ์',   5.0000,'นครราชสีมา','XS','CH',null, null,  4.8470],
+  ['ห้วยบง',      4.8788,'นครราชสีมา','XS','CI',null, null,  4.6187],
+  ['บัวใหญ่',     4.9395,'นครราชสีมา','M','CK',null,  null,   4.8881],
+  ['แก้งสนามนาง', 4.8201,'นครราชสีมา','XS','CL',null, null,  4.5987],
+  ['บัวลาย',      4.9645,'นครราชสีมา','XS','CM',null, null,  4.8256],
+  ['ประทาย',      4.9834,'นครราชสีมา','S','CN',null,  null,   4.9809],
+  ['โนนแดง',      5.0000,'นครราชสีมา','XS','CO',null, null,  5.0000],
+  ['คง',          4.9029,'นครราชสีมา','S','CP',null,  null,   4.8035],
+  ['บ้านเหลื่อม', 4.8550,'นครราชสีมา','XS','CQ',null, null,  4.8303],
+  ['โชคชัย',      4.5868,'นครราชสีมา','M','CS',null,  null,   4.5387],
+  ['ครบุรี',      4.6061,'นครราชสีมา','M','CT',null,  null,   4.5932],
+  ['หนองบุญมาก',  4.9348,'นครราชสีมา','S','CU',null,  null,   4.9573],
+  ['เสิงสาง',     4.7524,'นครราชสีมา','S','CV',null,  null,   4.6546],
+  ['พิมาย',       4.9524,'นครราชสีมา','M','CX',null,  null,   4.9050],
+  ['ชุมพวง',      4.9527,'นครราชสีมา','S','CY',null,  null,   4.9388],
+  ['เมืองยาง',    4.7278,'นครราชสีมา','XS','CZ',null, null,  4.4463],
+  ['ปากช่อง',     4.6967,'นครราชสีมา','M','BZ',null,  null,   4.7840],
+  ['กลางดง',      4.7955,'นครราชสีมา','XS','CA',null, null,  4.6599],
+  ['คลองม่วง',    4.8099,'นครราชสีมา','XS','CB',null, null,  4.6649],
+  ['หมูสี',       4.4335,'นครราชสีมา','M','CC',null,  null,   4.4335],
+  ['เฉลิมพระเกียรติ',4.9603,'นครราชสีมา','XS','DO',null,null,4.9603],
+  ['จักราช',      4.6804,'นครราชสีมา','S','DP',null,  null,   4.6309],
+  ['ห้วยแถลง',    5.0000,'นครราชสีมา','XS','DQ',null, null,  5.0000],
+  ['ปักธงชัย',    4.9674,'นครราชสีมา','M','DV',null,  null,   4.8848],
+  ['วังน้ำเขียว', 4.8471,'นครราชสีมา','S','DW',null,  null,   4.8443],
+  ['เมืองนครราชสีมา 2',4.8565,'นครราชสีมา','L','DN',null,null,4.8559],
+  ['เมืองนครราชสีมา 3',4.8907,'นครราชสีมา','L','DS',null,null,4.8827],
+];
+
+/* KPI detail groups (Forecast 2 — กฟส.บขว. only) */
+const KPI_GROUPS = {
+  'บ้านเขว้า': [
+    {id:'วป',abbr:'งวป.',name:'งานวิศวกรรมและปฏิบัติการ',icon:'⚡',color:'#9B6FDC',items:[
+      {no:'1.9',  name:'ค่าดัชนีอุบัติภัย (FAR)',     score:5.000,wt:2,lv:5,sec:1},
+      {no:'1.18.1',name:'บริหารไฟดับ (ไม่มีแผน)',      score:5.000,wt:2,lv:5,sec:1},
+      {no:'1.18.2',name:'บริหารไฟดับ (มีแผน)',         score:5.000,wt:2,lv:5,sec:1},
+      {no:'2.9.5',name:'ปิดงาน C02.2 ก่อน ปี69',      score:4.720,wt:2,lv:4,sec:2},
+      {no:'2.9.6',name:'ปิดงาน C02.2 ปี69',           score:4.210,wt:2,lv:3,sec:2},
+    ]},
+    {id:'บก',abbr:'งบก.',name:'งานบริการลูกค้า',icon:'👥',color:'#8B4FBC',items:[
+      {no:'1.12',name:'ร้อยละความถูกต้องเชิงคุณภาพ',  score:5.000,wt:2,lv:5,sec:1},
+      {no:'2.2.1',name:'ความสำเร็จ กบ.(1)',            score:5.000,wt:2,lv:5,sec:2},
+      {no:'2.2.2',name:'ความสำเร็จ กบ.(2)',            score:5.000,wt:2,lv:5,sec:2},
+    ]},
+    {id:'ผจก',abbr:'ผจก.',name:'ผู้จัดการ กฟส.',icon:'📋',color:'#D08000',items:[
+      {no:'2.8',name:'กฟฟ.ดีเด่น ปี 2569',            score:4.128,wt:3,lv:2,sec:2},
+    ]},
+  ]
+};
+
+/* ════ MONTH CONFIG ════ */
+const MONTH_CONFIG = {
+  jan:{ label:'ม.ค. 69', sheetId:'1N0Hk9G0fmDvVGKyHnAyBKYVPghfU-u790T3SNMIY6mE', tab:'สรุปภาพรวม KPI สถานะสะสม ม.ค. 2569(รวม)' },
+  feb:{ label:'ก.พ. 69', sheetId:'1QRslMkF0olqUV-DOjDw-FJ6EyjN-S9xlFYbrpi6L-ig', tab:'สรุปภาพรวม KPI สถานะสะสม ก.พ. 2569(รวม)' },
+  mar:{ label:'มี.ค. 69',sheetId:'1qIYi8CVIAFY81KHGL2bIaqOqGH9dW_Jcd1dY8OrsRHU', tab:'สรุปภาพรวม KPI สถานะสะสม มี.ค. 2569(รวม)' },
+  apr:{ label:'เม.ย. 69',sheetId:'1RjjpZZDaySiLVh-YhQuuOQF1AQdkW4NQXWuXNKAZUzI', tab:'สรุปภาพรวม KPI สถานะสะสม เม.ย. 2569(รวม)' },
+  may:{ label:'พ.ค. 69', sheetId:'1I8bsrUYVQSyl8XHYxvniuWA2rSMrqL4FIVtrSK5t5Us', tab:'สรุปภาพรวม KPI สถานะสะสม พ.ค. 2569(รวม)' },
+  jun:{ label:'มิ.ย. 69',sheetId:'1RfT65nMaP5MGfSYcEDRp4ihvLXi1LBJ4fQVGxJIBNLM', tab:'สรุปภาพรวม KPI สถานะสะสม มิ.ย. 2569(รวม)' },
+  jul:{ label:'ก.ค. 69', sheetId:'1bXfWGCq6YksE2KJ48GS3N_5YOvy_nBb1kJnovD0c1J4', tab:'สรุปภาพรวม KPI สถานะสะสม ก.ค. 2569(รวม)' },
+  aug:{ label:'ส.ค. 69', sheetId:'1QCngLwwoh3E-e0B3gxRnVNwfSqXNGHXRKwHsN0EAbaQ', tab:'สรุปภาพรวม KPI สถานะสะสม ส.ค. 2569(รวม)' },
+  sep:{ label:'ก.ย. 69', sheetId:'1_R44Frux-GLNLn3XVt5vzDsqiO9XX_X1B72xyUAtRkk', tab:'สรุปภาพรวม KPI สถานะสะสม ก.ย. 2569(รวม)' },
+  oct:{ label:'ต.ค. 69', sheetId:'1PhxuxLKSAekDVkkIpWSKW7ij4NQOEC9PHYOa5ZjJWtw', tab:'สรุปภาพรวม KPI สถานะสะสม ต.ค. 2569(รวม)' },
+  f2: { label:'F2 คาดการณ์',sheetId:'1cX3XNHR_z5Lia88p7Ej3HUEKEG5K7YigElfwWseaY8w', tab:'สรุปภาพรวม KPI สถานะสะสม ม.ค.-ธ.ค.69 (คาดการณ์)(รวม)' },
+};
+
+/* ════ STATE ════ */
+let currentMonth = 'oct'; // month key
+let dynamicScores = null; // {name: score} for fetched months; null = use GFS_DATA columns
+let D_IDX = 7;            // 7=oct, 1=f2 (used when dynamicScores=null)
+let currentFilter = 'all';
+let currentPage = 1;
+const PAGE_SIZE = 20;
+let sortedRanked = [];
+let dashUnit = 'บ้านเขว้า';
+let bxwChartInst = null;
+
+function getScore(d) {
+  if (dynamicScores !== null) return dynamicScores[d[0]] ?? null;
+  return d[D_IDX];
+}
+
+/* ════ MONTH SWITCH ════ */
+function setMonth(mkey) {
+  currentMonth = mkey;
+  // Check localStorage cache for fetched months
+  if (mkey !== 'oct' && mkey !== 'f2') {
+    const cached = tryLoadCache(mkey);
+    if (cached) {
+      dynamicScores = cached;
+      D_IDX = -1;
+    } else {
+      // No cache — show fetch modal
+      dynamicScores = null;
+      D_IDX = -1;
+      refreshMonthPillsUI();
+      showFetchModal(mkey);
+      return;
+    }
+  } else if (mkey === 'oct') {
+    dynamicScores = null; D_IDX = 7;
+  } else { // f2
+    dynamicScores = null; D_IDX = 1;
+  }
+  refreshMonthPillsUI();
+  updateBannerForMonth(mkey);
+  computeRanking(); renderRanking(); updateTiles(); refreshDashTiles();
+}
+
+function tryLoadCache(mkey) {
+  try {
+    const raw = localStorage.getItem('pea_kpi_' + mkey);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+
+function refreshMonthPillsUI() {
+  const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','f2'];
+  months.forEach(m => {
+    const el = document.getElementById('mpill-' + m);
+    if (!el) return;
+    el.classList.toggle('active', m === currentMonth);
+    // Check cache
+    const hasCached = (m === 'oct' || m === 'f2') ? true : !!tryLoadCache(m);
+    el.classList.toggle('has-data', hasCached);
+    if (m === currentMonth && hasCached) {
+      const cfg = MONTH_CONFIG[m];
+      el.textContent = cfg.label.split(' ')[0] + ' ✓';
+      if (m === 'f2') el.textContent = '📋 F2 ✓';
+    } else if (hasCached && m !== currentMonth) {
+      const lbl = m === 'f2' ? 'F2' : MONTH_CONFIG[m].label.split(' ')[0];
+      el.textContent = lbl + ' ✓';
+      if (m === 'f2') el.textContent = '📋 F2 ✓';
+    } else {
+      const lbl = m === 'f2' ? 'F2 คาดการณ์' : MONTH_CONFIG[m].label.split(' ')[0];
+      el.textContent = lbl;
+      if (m === 'f2') el.textContent = '📋 F2 คาดการณ์';
+    }
+  });
+  // badge
+  const badge = document.getElementById('dsBadge');
+  if (currentMonth === 'f2') { badge.className='ds-badge ds-badge-f2'; badge.textContent='📋 F2'; }
+  else { badge.className='ds-badge ds-badge-oct'; badge.textContent='📅 '+MONTH_CONFIG[currentMonth].label; }
+}
+
+function updateBannerForMonth(mkey) {
+  const cfg = MONTH_CONFIG[mkey];
+  const withData = sortedRanked.filter(d=>getScore(d)!==null).length;
+  const banner = document.getElementById('mainBanner');
+  const bannerText = document.getElementById('mainBannerText');
+  if (mkey === 'oct') {
+    banner.className='banner ok';
+    bannerText.innerHTML=`<strong>ข้อมูลจริง ต.ค. 2569</strong> · มีข้อมูลครบ 85 กฟส.`;
+  } else if (mkey === 'f2') {
+    banner.className='banner ok';
+    bannerText.innerHTML=`<strong>Forecast รอบ 2</strong> · คาดการณ์คะแนนสิ้นปีงบ 69 · ครบ 85 กฟส.`;
+  } else if (dynamicScores) {
+    banner.className='banner ok';
+    bannerText.innerHTML=`<strong>ข้อมูลจริง ${cfg.label}</strong> · โหลดจาก Google Sheets · มีข้อมูล ${withData} กฟส.`;
+  }
+  document.getElementById('avgNote').textContent = withData===85?'ค่าเฉลี่ยภาคทั้งหมด':`เฉพาะ ${withData} กฟส. ที่มีข้อมูล`;
+}
+
+/* ════ FETCH MODAL ════ */
+function onFetchClick() {
+  showFetchModal(currentMonth);
+}
+function showFetchModal(mkey) {
+  const cfg = MONTH_CONFIG[mkey];
+  document.getElementById('fetchModalTitle').textContent = `ดึงข้อมูล ${cfg.label}`;
+  document.getElementById('fetchSheetInfo').textContent = cfg.sheetId;
+  document.getElementById('fetchTargetMonth').value = mkey;
+  const savedKey = localStorage.getItem('pea_api_key') || '';
+  document.getElementById('fetchApiKeyInput').value = savedKey;
+  document.getElementById('fetchStatus').innerHTML = '';
+  document.getElementById('fetchOverlay').removeAttribute('hidden');
+}
+function closeFetchModal() { document.getElementById('fetchOverlay').setAttribute('hidden',''); }
+
+async function doFetch() {
+  const mkey = document.getElementById('fetchTargetMonth').value;
+  const apiKey = document.getElementById('fetchApiKeyInput').value.trim();
+  if (!apiKey) { document.getElementById('fetchStatus').innerHTML='<span style="color:var(--red)">กรุณาใส่ API Key</span>'; return; }
+  localStorage.setItem('pea_api_key', apiKey);
+  const cfg = MONTH_CONFIG[mkey];
+  document.getElementById('fetchStatus').innerHTML='⏳ กำลังโหลด...';
+  document.getElementById('doFetchBtn').disabled = true;
+  try {
+    const enc = encodeURIComponent(cfg.tab);
+    // Fetch header row + rows around 115
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}/values/${enc}!K4:DX120?key=${apiKey}`;
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      const errJson = await resp.json().catch(()=>({}));
+      throw new Error(errJson?.error?.message || `HTTP ${resp.status}`);
+    }
+    const json = await resp.json();
+    const rows = json.values || [];
+    if (!rows.length) throw new Error('ไม่พบข้อมูล (rows empty)');
+    const headerRow = rows[0] || [];
+    // Find KPI score row: search rows 100-120 for most values in [3.5, 5.0]
+    let bestIdx = 111, bestCount = 0;
+    for (let i = 90; i < Math.min(rows.length, 120); i++) {
+      const cnt = (rows[i]||[]).filter(v=>{const n=parseFloat(v);return n>=3.5&&n<=5.0;}).length;
+      if (cnt > bestCount) { bestCount=cnt; bestIdx=i; }
+    }
+    const scoreRow = rows[bestIdx] || [];
+    // Build name→score map using header matching
+    const scores = {};
+    headerRow.forEach((rawName, idx) => {
+      const name = String(rawName).replace(/^กฟส\./, '').replace(/\s+/g,' ').trim();
+      const val = parseFloat(scoreRow[idx]);
+      if (name && !isNaN(val) && val >= 3.0 && val <= 5.0) scores[name] = parseFloat(val.toFixed(4));
+    });
+    const count = Object.keys(scores).length;
+    if (count < 10) throw new Error(`จับคู่ได้เพียง ${count} กฟส. — ตรวจสอบชื่อแท็บหรือ API Key`);
+    // Cache
+    localStorage.setItem('pea_kpi_' + mkey, JSON.stringify(scores));
+    document.getElementById('fetchStatus').innerHTML=`<span style="color:var(--green)">✅ โหลดสำเร็จ ${count} กฟส.</span>`;
+    setTimeout(()=>{
+      closeFetchModal();
+      dynamicScores = scores; D_IDX = -1; currentMonth = mkey;
+      refreshMonthPillsUI(); updateBannerForMonth(mkey);
+      computeRanking(); renderRanking(); updateTiles(); refreshDashTiles();
+    }, 800);
+  } catch(err) {
+    document.getElementById('fetchStatus').innerHTML=`<span style="color:var(--red)">⚠️ ${err.message}</span>`;
+  } finally {
+    document.getElementById('doFetchBtn').disabled = false;
+  }
+}
+
+/* ════ INIT ════ */
+document.addEventListener('DOMContentLoaded', () => {
+  const sel = document.getElementById('dashUnitSelect');
+  ['ชัยภูมิ','บุรีรัมย์','สุรินทร์','นครราชสีมา'].forEach(d=>{
+    const og=document.createElement('optgroup');og.label=`กฟจ.${d}`;
+    GFS_DATA.filter(x=>x[2]===d).sort((a,b)=>a[0].localeCompare(b[0],'th')).forEach(x=>{
+      const opt=document.createElement('option');opt.value=x[0];opt.textContent=`กฟส.${x[0]}`;
+      if(x[0]==='บ้านเขว้า')opt.selected=true;og.appendChild(opt);
+    });sel.appendChild(og);
+  });
+  // Scroll month bar to oct pill
+  setTimeout(()=>{const el=document.getElementById('mpill-oct');if(el)el.scrollIntoView({behavior:'instant',block:'nearest',inline:'center'});},50);
+  refreshMonthPillsUI();
+  // Update setup tab cache status
+  ['jan','feb','mar','apr','may','jun','jul','aug','sep'].forEach(m=>{
+    const el=document.getElementById('st-'+m);
+    if(el){const c=tryLoadCache(m);el.textContent=c?`✓ แคช ${Object.keys(c).length} กฟส.`:'—';if(c)el.style.color='var(--green)';}
+  });
+  computeRanking();renderRanking();updateTiles();buildDashboard();
+  document.getElementById('mainBannerText').innerHTML=`<strong>ข้อมูลจริง ต.ค. 2569</strong> · มีข้อมูลครบ 85 กฟส. · เลือกเดือนอื่นได้ที่แถบด้านบน`;
+  document.getElementById('avgNote').textContent=`ค่าเฉลี่ยภาคทั้งหมด`;
+});
+
+/* ════ RANKING ENGINE ════ */
+function computeRanking() {
+  const withScore = GFS_DATA.filter(d=>getScore(d)!==null).sort((a,b)=>getScore(b)-getScore(a));
+  const noScore   = GFS_DATA.filter(d=>getScore(d)===null);
+  withScore.forEach((d,i)=>{d._rank=i+1;});
+  noScore.forEach(d=>{d._rank=null;});
+  sortedRanked = [...withScore,...noScore];
+}
+
+function getFilteredData(){
+  const q=document.getElementById('searchInput').value.toLowerCase().trim();
+  return sortedRanked.filter(d=>{
+    const mf=currentFilter==='all'||d[2]===currentFilter;
+    const ms=!q||d[0].toLowerCase().includes(q)||d[2].toLowerCase().includes(q);
+    return mf&&ms;
+  });
+}
+function applyFilters(){currentPage=1;renderRanking();updateTiles();}
+function setFilter(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');applyFilters();
+}
+
+/* ════ RENDER RANKING ════ */
+function scCls(s){if(s===null)return'sc-nd';if(s>=5)return'sc-5';if(s>=4.9)return'sc-49';if(s>=4.8)return'sc-48';if(s>=4.7)return'sc-47';return'sc-low';}
+function barCls(s){if(s===null)return'bar-low';if(s>=5)return'bar-5';if(s>=4.9)return'bar-49';if(s>=4.8)return'bar-48';if(s>=4.7)return'bar-47';return'bar-low';}
+function medalEl(rank){
+  if(rank===1)return'<div class="rank-medal medal-1">🥇</div>';
+  if(rank===2)return'<div class="rank-medal medal-2">🥈</div>';
+  if(rank===3)return'<div class="rank-medal medal-3">🥉</div>';
+  return`<div class="rank-medal medal-n">${rank<=10?'⭐':rank<=20?'✦':'·'}</div>`;
+}
+
+function renderRanking(){
+  const data=getFilteredData();
+  const total=data.length;const totalPages=Math.ceil(total/PAGE_SIZE);
+  if(currentPage>totalPages)currentPage=Math.max(1,totalPages);
+  const start=(currentPage-1)*PAGE_SIZE;
+  const page=data.slice(start,start+PAGE_SIZE);
+  const container=document.getElementById('rankList');
+  if(!page.length){container.innerHTML='<div style="text-align:center;padding:40px;color:var(--fg2)">ไม่พบข้อมูล</div>';renderPagination(0,0);return;}
+  container.innerHTML=page.map(d=>{
+    const isMine=d[0]===dashUnit;
+    const score=getScore(d);const rank=d._rank;
+    const pct=score?((score-4.3)/0.7*100).toFixed(1):0;
+    const hasData=score!==null;
+    return`<div class="rank-item ${isMine?'highlight':''} ${!hasData?'no-data':''}" onclick="showDetail('${d[0]}')">
+      <div class="rank-no ${rank&&rank<=3?'top3':''}">${rank||'—'}</div>
+      ${rank&&rank<=3?medalEl(rank):`<div class="rank-medal medal-n" style="font-size:11px">${rank?(rank<=10?'⭐':rank<=20?'✦':'·'):'—'}</div>`}
+      <div class="rank-name-wrap">
+        <div class="rank-name">${isMine?'⭐ ':''}กฟส.${d[0]}</div>
+        <div class="rank-district">กฟจ.${d[2]} · ${d[3]}</div>
+      </div>
+      <div class="rank-score-wrap">
+        <div class="rank-score ${scCls(score)}">${hasData?score.toFixed(4):'—'}</div>
+      </div>
+      <div class="rank-bar-col" style="width:120px">
+        <div class="rank-bar-bg"><div class="rank-bar-fill ${barCls(score)}" style="width:${pct}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+  renderPagination(total,totalPages);
+}
+
+function renderPagination(total,totalPages){
+  const pg=document.getElementById('pagination');
+  if(totalPages<=1){pg.innerHTML='';return;}
+  let html=`<button class="pg-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>← ก่อน</button>`;
+  for(let i=1;i<=totalPages;i++){
+    if(i===1||i===totalPages||Math.abs(i-currentPage)<=2)html+=`<button class="pg-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    else if(Math.abs(i-currentPage)===3)html+='<span class="pg-info">…</span>';
+  }
+  html+=`<button class="pg-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>ถัดไป →</button>`;
+  html+=`<span class="pg-info">${(currentPage-1)*PAGE_SIZE+1}–${Math.min(currentPage*PAGE_SIZE,total)} จาก ${total}</span>`;
+  pg.innerHTML=html;
+}
+function goPage(p){currentPage=p;renderRanking();window.scrollTo({top:0,behavior:'smooth'});}
+
+/* ════ TILES ════ */
+function updateTiles(){
+  const scored=sortedRanked.filter(d=>getScore(d)!==null);
+  if(!scored.length)return;
+  const scores=scored.map(d=>getScore(d));
+  const avg=scores.reduce((a,b)=>a+b,0)/scores.length;
+  const max=Math.max(...scores);const min=Math.min(...scores);
+  const myUnit=sortedRanked.find(d=>d[0]===dashUnit);
+  document.getElementById('totalCount').textContent='85';
+  document.getElementById('avgScore').textContent=avg.toFixed(4);
+  document.getElementById('maxScore').textContent=max.toFixed(4);
+  document.getElementById('maxName').textContent='กฟส.'+(scored.find(d=>getScore(d)===max)?.[0]||'');
+  document.getElementById('minScore').textContent=min.toFixed(4);
+  document.getElementById('minName').textContent='กฟส.'+(scored.find(d=>getScore(d)===min)?.[0]||'');
+  document.getElementById('countWithData').textContent=scored.length;
+  const myScore=myUnit?getScore(myUnit):null;
+  if(myUnit&&myScore!==null){
+    document.getElementById('bxwRank').textContent=myUnit._rank;
+    document.getElementById('bxwScore').textContent=myScore.toFixed(4)+' คะแนน';
+  } else {
+    document.getElementById('bxwRank').textContent='—';
+    document.getElementById('bxwScore').textContent='ไม่มีข้อมูลชุดนี้';
+  }
+}
+
+/* ════ DASHBOARD ════ */
+function onDashUnitChange(name){dashUnit=name;buildDashboard();updateTiles();renderRanking();}
+
+function buildDashboard(){
+  const unit=GFS_DATA.find(d=>d[0]===dashUnit);if(!unit)return;
+  document.getElementById('dashDistrictTag').textContent=`กฟจ.${unit[2]}`;
+  document.getElementById('dashSizeTag').textContent=unit[3];
+  refreshDashTiles();buildDeptSections();buildDashChart();
+}
+
+function refreshDashTiles(){
+  const unit=GFS_DATA.find(d=>d[0]===dashUnit);if(!unit)return;
+  const district=unit[2];
+  const allScored=sortedRanked.filter(d=>getScore(d)!==null);
+  const distScores=allScored.filter(d=>d[2]===district).map(d=>getScore(d));
+  const regAvg=allScored.length?allScored.map(d=>getScore(d)).reduce((a,b)=>a+b,0)/allScored.length:0;
+  const distAvg=distScores.length?distScores.reduce((a,b)=>a+b,0)/distScores.length:0;
+  const unitScore=getScore(unit);
+  document.getElementById('comp-unit').textContent=unitScore?unitScore.toFixed(4):'—';
+  document.getElementById('comp-unit').className='comp-score '+(unitScore?scCls(unitScore):'sc-nd');
+  document.getElementById('comp-unit-name').textContent=`กฟส.${dashUnit}`;
+  document.getElementById('comp-district').textContent=distAvg?distAvg.toFixed(4):'—';
+  document.getElementById('comp-district').className='comp-score '+(distAvg?scCls(distAvg):'sc-nd');
+  document.getElementById('comp-district-name').textContent=`กฟจ.${district} (${distScores.length} กฟส.)`;
+  document.getElementById('comp-region').textContent=regAvg?regAvg.toFixed(4):'—';
+  document.getElementById('comp-region').className='comp-score '+(regAvg?scCls(regAvg):'sc-nd');
+  // Tiles (use F2 for s1/s2 breakdown regardless of month)
+  const s1=unit[5];const s2=unit[6];
+  const rank=unit._rank;const totalScored=allScored.length;
+  const pctRank=rank?Math.round((1-rank/totalScored)*100):0;
+  document.getElementById('dash-total').textContent=unitScore?unitScore.toFixed(4):'—';
+  document.getElementById('dash-total').className='tile-value '+(unitScore?scCls(unitScore):'sc-nd');
+  document.getElementById('dash-s1').textContent=s1?s1.toFixed(4):'—';
+  document.getElementById('dash-s1').className='tile-value '+(s1?scCls(s1):'sc-nd');
+  document.getElementById('dash-s2').textContent=s2?s2.toFixed(4):'—';
+  document.getElementById('dash-s2').className='tile-value '+(s2?scCls(s2):'sc-nd');
+  document.getElementById('dash-s1-sub').textContent=currentMonth!=='f2'?'(F2 ref)':(s1>=5?'ผ่านทุกตัวชี้วัด':'');
+  document.getElementById('dash-s2-sub').textContent=currentMonth!=='f2'?'(F2 ref)':'';
+  document.getElementById('dash-rank').textContent=rank?`${rank} / ${totalScored}`:'—';
+  document.getElementById('dash-rank-sub').textContent=rank?`Top ${pctRank}%`:'—';
+}
+
+function buildDeptSections(){
+  const groups=KPI_GROUPS[dashUnit];
+  const container=document.getElementById('deptSections');
+  if(!groups){container.innerHTML=`<div class="banner"><div class="banner-icon">ℹ️</div><div>ข้อมูลรายแผนกมีเฉพาะ กฟส.บ้านเขว้า · กฟส.อื่นแสดงเฉพาะคะแนนรวม</div></div>`;return;}
+  container.innerHTML=groups.map((g,gi)=>{
+    const avg=g.items.reduce((s,k)=>s+k.score,0)/g.items.length;
+    const rows=g.items.map(k=>{
+      const pct=(k.score/5*100).toFixed(0);
+      const fill=k.lv>=5?'#2ecc71':k.lv>=4?'#f0a830':k.lv>=3?'#f07040':'#e84060';
+      return`<div class="dept-item">
+        <div class="dept-item-no">KPI ${k.no}</div>
+        <div class="dept-item-name">${k.name} <span class="dept-item-sec ${k.sec===1?'sec1':'sec2'}">ส่วน ${k.sec}</span></div>
+        <div class="dept-item-bar"><div class="dept-item-fill" style="width:${pct}%;background:${fill}"></div></div>
+        <div class="dept-item-score ${scCls(k.score)}">${k.score.toFixed(3)}</div>
+        <div class="dept-item-lv lv${Math.min(k.lv,5)}">Lv${k.lv}</div>
+      </div>`;
+    }).join('');
+    return`<div class="dept-section">
+      <div class="dept-header" onclick="toggleDept('dept-${gi}')">
+        <span class="dept-icon">${g.icon}</span>
+        <span class="dept-title">${g.name} <span style="font-weight:600;color:var(--fg3);font-size:11px">(${g.abbr})</span></span>
+        <span class="dept-avg ${scCls(avg)}">${avg.toFixed(3)}</span>
+        <span class="dept-toggle open" id="dept-${gi}-arrow">▼</span>
+      </div>
+      <div class="dept-items open" id="dept-${gi}">${rows}</div>
+    </div>`;
+  }).join('');
+}
+function toggleDept(id){
+  document.getElementById(id).classList.toggle('open');
+  document.getElementById(id+'-arrow').classList.toggle('open');
+}
+
+function buildDashChart(){
+  const groups=KPI_GROUPS[dashUnit];
+  const ctx=document.getElementById('bxwChart');
+  if(bxwChartInst){bxwChartInst.destroy();bxwChartInst=null;}
+  const unit=GFS_DATA.find(d=>d[0]===dashUnit);
+  if(!groups){
+    const dark=window.matchMedia('(prefers-color-scheme:dark)').matches;const tc=dark?'#8898c0':'#64748b';
+    bxwChartInst=new Chart(ctx,{type:'bar',data:{labels:[`กฟส.${dashUnit}`],datasets:[{label:'คะแนน KPI',data:[unit?.[1]||0],backgroundColor:'#8B30CC88',borderColor:'#8B30CC',borderRadius:8,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc}}},scales:{y:{min:4,max:5.1,ticks:{color:tc}},x:{grid:{display:false},ticks:{color:tc}}}}});
+    return;
+  }
+  const allItems=groups.flatMap(g=>g.items.map(k=>({...k,dept:g.abbr})));
+  const dark=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const gc=dark?'#1a0a2a':'#f0eaf9';const tc=dark?'#9070c0':'#64748b';
+  document.getElementById('dashChartTitle').textContent=`ผลคะแนน KPI รายตัวชี้วัด · กฟส.${dashUnit} · Forecast 2`;
+  bxwChartInst=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:allItems.map(k=>`${k.no}`),
+      datasets:[
+        {label:'คะแนน KPI',data:allItems.map(k=>k.score),
+         backgroundColor:allItems.map(k=>k.lv>=5?'#0a6e3088':k.lv>=4?'#d4840a88':k.lv>=3?'#c94f0088':'#b80f2888'),
+         borderColor:allItems.map(k=>k.lv>=5?'#0a6e30':k.lv>=4?'#d4840a':k.lv>=3?'#c94f00':'#b80f28'),
+         borderRadius:6,borderWidth:1.5},
+        {label:'ระดับ 5',data:Array(allItems.length).fill(5),type:'line',borderColor:'#c0162a66',borderDash:[5,5],pointRadius:0,borderWidth:2}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:tc}},tooltip:{callbacks:{afterLabel:(c)=>{const k=allItems[c.dataIndex];return`แผนก: ${k.dept} | Lv: ${k.lv}`;} }}},
+      scales:{y:{min:3.5,max:5.1,grid:{color:gc},ticks:{color:tc}},x:{grid:{display:false},ticks:{color:tc}}}}
+  });
+}
+
+/* ════ DETAIL DRAWER ════ */
+function showDetail(name){
+  const d=sortedRanked.find(x=>x[0]===name);if(!d)return;
+  document.getElementById('drawerTitle').textContent=`กฟส.${d[0]}`;
+  const f2=d[1];const oct=d[7];const myUnit=GFS_DATA.find(x=>x[0]===dashUnit);
+  const allScored=sortedRanked.filter(x=>getScore(x)!==null);
+  const avg=allScored.length?allScored.map(x=>getScore(x)).reduce((a,b)=>a+b,0)/allScored.length:0;
+  const curScore=getScore(d);
+  const mLabel=MONTH_CONFIG[currentMonth]?.label||currentMonth;
+  document.getElementById('drawerBody').innerHTML=`
+    <div class="detail-row"><div class="detail-label">🏅 อันดับ (${mLabel})</div><div class="detail-val">${d._rank?`${d._rank} / ${allScored.length}`:'—'}</div></div>
+    <div class="detail-row"><div class="detail-label">📅 คะแนน ${mLabel}</div><div class="detail-val ${scCls(curScore)}">${curScore?curScore.toFixed(4):'ไม่มีข้อมูล'}</div></div>
+    <div class="detail-row"><div class="detail-label">📅 ต.ค. 69 จริง</div><div class="detail-val ${scCls(oct)}">${oct?oct.toFixed(4):'—'}</div></div>
+    <div class="detail-row"><div class="detail-label">📋 Forecast 2</div><div class="detail-val ${scCls(f2)}">${f2?f2.toFixed(4):'—'}</div></div>
+    ${oct&&f2?`<div class="detail-row"><div class="detail-label">📈 ส่วนต่าง F2 - ต.ค.69</div><div class="detail-val" style="color:${f2>oct?'var(--green)':'var(--red)'}">${f2>oct?'+':''}${(f2-oct).toFixed(4)}</div></div>`:''}
+    <div class="detail-row"><div class="detail-label">🏛️ กฟจ.</div><div class="detail-val">${d[2]}</div></div>
+    <div class="detail-row"><div class="detail-label">📏 ขนาด</div><div class="detail-val">${d[3]}</div></div>
+    <div class="detail-row" style="border-bottom:none"><div class="detail-label">📊 ค่าเฉลี่ย (${allScored.length} กฟส.)</div><div class="detail-val">${avg.toFixed(4)}</div></div>
+  `;
+  document.getElementById('detailDrawer').classList.add('open');
+}
+function closeDrawer(){document.getElementById('detailDrawer').classList.remove('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('#detailDrawer')&&!e.target.closest('.rank-item'))closeDrawer();});
+
+/* ════ SETTINGS ════ */
+function showSettings(){
+  const saved=localStorage.getItem('pea_api_key')||'';
+  document.getElementById('apiKeyInput').value=saved;
+  document.getElementById('apiSavedStatus').textContent=saved?'✅ มี API Key บันทึกไว้แล้ว':'';
+  document.getElementById('settingsOverlay').removeAttribute('hidden');
+}
+function closeSettings(){document.getElementById('settingsOverlay').setAttribute('hidden','');}
+document.getElementById('settingsOverlay').addEventListener('click',e=>{if(e.target===document.getElementById('settingsOverlay'))closeSettings();});
+document.getElementById('fetchOverlay').addEventListener('click',e=>{if(e.target===document.getElementById('fetchOverlay'))closeFetchModal();});
+function saveApiKey(){
+  const key=document.getElementById('apiKeyInput').value.trim();
+  if(!key){alert('กรุณาใส่ API Key');return;}
+  localStorage.setItem('pea_api_key',key);
+  document.getElementById('apiSavedStatus').textContent='✅ บันทึกแล้ว';
+  setTimeout(closeSettings,800);
+}
+
+/* ════ TAB ════ */
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');
+}
+</script>
